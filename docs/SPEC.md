@@ -546,3 +546,11 @@ Hard rules:
 - **实测 delegate 真链路**：临时配置 `autoMemory.mode: delegate`、`review.minTurnsBetweenReviews: 1`，`set_bundle` 重载后真实复盘记录 `{outcome:"ran", mode:"delegate", childSessionId:"98ca6bb6-7b6b-4425-91b6-8132c4eef3dc"}`；子 Agent 调用 `memory_procedure_list` 检查既有 procedures（仅 1 条无关 procedure），判断本回合尚无可沉淀的已验证流程故未写新 procedure（符合禁记规则）；未产生新 evolve-* 技能。临时配置已从 `cordis.patch.yml` 还原为 `config: {}`，并再次 `set_bundle` 重载使运行实例回到默认 `own` / 冷却 3。
 - **实测 pin/unpin**：真实工具调用 pin → registry `pinned:true`，unpin → `pinned:false`，ledger 有 actor=model 的两条记录。`edit` 仍只经单测覆盖（未真实调用）。
 - tarball 已按新代码重新生成（`dist/hihihoha-dsh-self-evolve-0.1.0.tgz`，20 files）。
+
+### 19.4 改名 `@hihihoha/dsh-self-evolve`、真机 edit 测试与本地 Git 仓库（2026-12-23 15:35–15:45）
+
+- 包名改为 **`@hihihoha/dsh-self-evolve`**（npm 上该 scope 包名当前 404 未被占用；发布需 npm 账号拥有 `@hihihoha` scope）；`package.json` 增 `publishConfig.access=public`、`repository/homepage/bugs` 指向 `https://github.com/hihihoha/dsh-self-evolve`；`cordis.patch.yml`、README、DETAIL、PUBLISHING 同步改名。
+- 本机 desktop profile：`remove_bundle @local/dsh-self-evolve` → `install_bundle E:\myspaces\dsh-self-evolve` 成功 → 依赖变为 `"@hihihoha/dsh-self-evolve": "link:E:/myspaces/dsh-self-evolve"`，routing guidance 重新出现（插件在新名下激活）。
+- 新 tarball：`dist/hihihoha-dsh-self-evolve-0.1.0.tgz`（46,377 B，20 files，sha256 `3BA94E163B2B45805601EF81614D0B1E67AFFC206F35366EFB6E6170795D3D38`）；在全新临时 DSH_HOME + profile `renametest` 用 DSH 0.3.0-rc.4 CLI 安装成功：deps `@hihihoha/dsh-self-evolve=file:...tgz`，bundles `@deepseek-ai/dsh-base, @hihihoha/dsh-self-evolve`。
+- **真机 `edit` 测试通过**：`skill` 加载 `evolve-dsh-plugin-real-host-e2e-verification` 后调用 `self_evolve_skill edit`（整文件重写）→ `{ok:true, results:[{action:'edit', rev:2, bytes:4207, warnings:[]}]}`、`backupPath` 生成；磁盘 SKILL.md 尾部标记 `rev: 2`、正文含新增 Pitfall；registry `rev=2 patchCount=0`；ledger 记录 `action:"edit"`、sha256 `19e9c336…` 与 backupPath；`node --test` 19/19。
+- **本地 Git**：`git init -b main` + commit（24 tracked files，`dist/`/`node_modules/` 被 `.gitignore` 忽略）；未添加 remote、未 push。GitHub 建库与 npm 发布步骤见 `docs/PUBLISHING.md` 末节。

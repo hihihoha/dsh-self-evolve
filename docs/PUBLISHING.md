@@ -65,3 +65,26 @@ dsh plugin --profile <profile> add git+https://github.com/<you>/dsh-self-evolve.
 - [ ] 目标 profile 重新加载后 `cordis_inspect` 可见 `self_evolve_skill`，系统提示出现 `evolve-*` 路由提示。
 - [ ] 若要 npm 发布：已改唯一包名，且重新 `npm pack` / `npm publish`。
 - [ ] 若采用新包名：同步更新本机 profile 的安装（先移除旧 bundle 再装新的），避免新旧两行并存。
+
+## 本地 Git 仓库与 GitHub 建库步骤（2026-12-23 已本地 init + commit）
+
+- 包名已改为 `@hihihoha/dsh-self-evolve`；`E:\myspaces\dsh-self-evolve` 已 `git init -b main` 并提交（本地 commit，无 remote）。24 个跟踪文件（含 `.gitignore`，不含 `dist/`、`node_modules/`）。
+- **GitHub 建仓库（网页路线，无需 gh CLI）**：
+  1. 登录 GitHub → 右上角 **+ → New repository**；Owner 选 `hihihoha`（若不是你的 GitHub 用户名，请先改 `package.json`/`README` 里的仓库 URL），Repository name 填 `dsh-self-evolve`，可见性 **Public**；不要勾选 Add a README/.gitignore/license（本地已有）。Create repository。
+  2. 在本机 `E:\myspaces\dsh-self-evolve` 执行：
+     ```
+     git remote add origin https://github.com/hihihoha/dsh-self-evolve.git
+     git push -u origin main
+     ```
+     首次 push 会弹出浏览器登录/凭据管理器（Git for Windows 自带 Credential Manager），按提示授权即可；也可用 Personal Access Token 作为密码。
+  3. 成功后给仓库打标签：`git tag v0.1.0 && git push origin v0.1.0`。
+- **备选（命令行/装 gh）**：`winget install GitHub.cli` → `gh auth login` → `gh repo create hihihoha/dsh-self-evolve --public --source=. --remote=origin --push`。
+- **npm 发布**（需先登录且 `@hihihoha` scope 属于你的 npm 账号；可在 npmjs.com → Access Tokens 或 `npm login`）：
+  ```
+  npm login                      # 用户名 hihihoha（或拥有该 scope 的账号）
+  npm whoami
+  npm pack --pack-destination dist   # 当前产物 dist/hihihoha-dsh-self-evolve-0.1.0.tgz
+  npm publish --access public
+  ```
+  发布后其他主机：`dsh plugin --profile <p> add @hihihoha/dsh-self-evolve@0.1.0` 或在 Plugins → Add plugin 选择该包。
+- 若 `@hihihoha` 这个 npm scope 不属于你的账号：在 npmjs 新建 Organization/scope（名字改成你的），同步改 `package.json` name、`cordis.patch.yml`、README/PUBLISHING 里包名即可。`npm view @hihihoha/dsh-self-evolve` 当前返回 404，名字本身未被占用。
