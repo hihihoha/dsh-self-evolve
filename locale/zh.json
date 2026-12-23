@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "自进化技能",
+    "description": "从已完成的回合中复盘并沉淀可复用的 evolve-* 技能：只管理自有技能，带审计账本与归档；不依赖任何记忆插件。",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "@hihihoha/dsh-self-evolve",
+  "version": "0.1.0",
+  "private": false,
+  "type": "module",
+  "description": "Independent post-turn skill self-evolution for DeepSeek Harness: an evolve-* skill writer, background review child, usage telemetry and a curator. No dependency on memory plugins.",
+  "license": "MIT",
+  "author": "HP",
+  "publishConfig": { "access": "public" },
+  "repository": { "type": "git", "url": "git+https://github.com/hihihoha/dsh-self-evolve.git" },
+  "homepage": "https://github.com/hihihoha/dsh-self-evolve#readme",
+  "bugs": { "url": "https://github.com/hihihoha/dsh-self-evolve/issues" },
+  "keywords": ["dsh", "deepseek-harness", "plugin", "self-evolve", "skills", "curator", "memory"],
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./cordis.patch.yml": "./cordis.patch.yml"
+  },
+  "files": ["index.js", "src", "cordis.patch.yml", "locale/*.json", "docs", "icon.svg", "README.md", "LICENSE"],
+  "engines": { "dsh": "^0.3.0-rc.4" },
+  "dsh": { "bundle": { "patch": "./cordis.patch.yml" } },
+  "scripts": { "test": "node --test", "pack": "npm pack --pack-destination dist" }
+}

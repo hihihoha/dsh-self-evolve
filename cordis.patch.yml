@@ -1,0 +1,4 @@
+- insert:
+    - id: self-evolve
+      name: '@hihihoha/dsh-self-evolve'
+      config: {}

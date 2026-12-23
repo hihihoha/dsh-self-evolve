@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Self-evolve",
+    "description": "Learns reusable skills from finished turns. Stores only its own evolve-* skills, keeps an audit ledger, and archives unused ones. Independent of memory plugins.",
+    "detail": "docs/DETAIL.md"
+  }
+}
