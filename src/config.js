@@ -27,6 +27,7 @@ export function defaultConfig(raw = {}, { env = process.env } = {}) {
     maxInputChars: 60000,
     toolCallsCap: 12,
     provider: 'spawn',
+    childPreset: 'standard',
     ...(r.review && typeof r.review === 'object' ? r.review : {}),
   }
   const curator = {

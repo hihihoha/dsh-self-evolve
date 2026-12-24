@@ -1,6 +1,6 @@
 {
   "name": "@hihihoha/dsh-self-evolve",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": false,
   "type": "module",
   "description": "Independent post-turn skill self-evolution for DeepSeek Harness: an evolve-* skill writer, background review child, usage telemetry and a curator. No dependency on memory plugins.",

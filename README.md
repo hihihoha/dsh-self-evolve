@@ -43,6 +43,7 @@ All fields are optional; defaults are in `src/config.js`:
 | `review.maxPerSession` / `review.maxPerDay` | `4` / `20` | budgets |
 | `review.timeoutMs` / `review.maxInputChars` | `180000` / `60000` | review child timeout and snapshot cap |
 | `review.provider` | `spawn` | subagent provider; falls back to `fork` |
+| `review.childPreset` | `standard` | preset mounted by the review child on `spawn` (direct `skill` + `self_evolve_skill` tools); falls back to the parent's preset if unavailable; `''` disables |
 | `curator.staleAfterDays` / `archiveAfterDays` | `14` / `30` | inactivity lifecycle (pinned exempt) |
 | `limits.allowScripts` | `false` | allow supporting files under `scripts/` |
 | `routing.guidance` | `true` | fixed <= 220 char routing hint in the system prompt |

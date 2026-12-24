@@ -221,11 +221,25 @@ export class ReviewManager {
       if (mode === 'own') wanted.push(cfg.provider === 'fork' ? 'spawn' : 'fork')
       let activation = null
       let lastErr = null
+      const childPreset = typeof cfg.childPreset === 'string' ? cfg.childPreset.trim() : ''
       for (const provider of [...new Set(wanted)]) {
-        try {
-          activation = await subagents.startActivation({ provider, label: REVIEW_LABEL, prompt: [{ type: 'text', text: prompt }], parent: agent, signal: controller.signal, delivery: 'caller' })
-          break
-        } catch (e) { lastErr = e }
+        // A review child with direct tools must not inherit a PTC parent's run_code-only
+        // surface: the whitelist guard cannot see the nested program's arbitrary code, and
+        // the program entry itself would be denied, leaving the reviewer unable to write.
+        // In-process spawn can mount an independent preset; try the configured preset first,
+        // then fall back to the inherited preset for hosts without it.
+        const presets = []
+        if (provider === 'spawn' && childPreset) presets.push(childPreset)
+        presets.push(undefined)
+        for (const preset of presets) {
+          try {
+            const spec = { provider, label: REVIEW_LABEL, prompt: [{ type: 'text', text: prompt }], parent: agent, signal: controller.signal, delivery: 'caller' }
+            if (preset) spec.agentPreset = preset
+            activation = await subagents.startActivation(spec)
+            break
+          } catch (e) { lastErr = e }
+        }
+        if (activation) break
       }
       if (!activation) throw lastErr || new Error('failed to start review subagent')
       childId = activation.childId ?? activation.id ?? null

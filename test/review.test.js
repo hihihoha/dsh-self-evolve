@@ -87,6 +87,7 @@ test('review: triggers after minToolCalls, calls subagents.startActivation, guar
   await new Promise(r => setTimeout(r, 50))
   assert.equal(started, 1)
   assert.equal(activations[0].spec.provider, 'spawn')
+  assert.equal(activations[0].spec.agentPreset, 'standard')
   assert.equal(activations[0].spec.label, 'self-evolve-review')
   assert.equal(activations[0].spec.delivery, 'caller')
   assert.match(activations[0].spec.prompt[0].text, /Nothing to save/)
@@ -152,4 +153,42 @@ test('index apply wires the plugin with a fake ctx and disposes cleanly', async 
   assert.equal(nextCalled, true)
   for (const d2 of effects) d2()
   delete process.env.DSH_HOME
+})
+
+test('review childPreset: spawn requests the standard preset and falls back to the inherited preset when it is rejected', async () => {
+  const { config, store } = setup()
+  config.review.minTurnsBetweenReviews = 1
+  const calls = []
+  const fakeSubagents = {
+    rootOf: (agent) => agent.root || agent,
+    startActivation: async (spec) => {
+      calls.push({ ...spec })
+      if (spec.agentPreset) throw new Error('unknown preset')
+      return { childId: `c-${calls.length}`, result: Promise.resolve({ output: [{ type: 'text', text: 'ok' }], stopReason: 'completed' }) }
+    },
+  }
+  const rootAgent = { id: 'sess-root', session: { id: 'sess-root' } }
+  const fakeCtx = {
+    get: (n) => (n === 'subagents' ? fakeSubagents : undefined),
+    subagents: fakeSubagents,
+    agents: { get: (id) => (id === 'sess-root' ? rootAgent : undefined) },
+    tools: { get: () => undefined },
+  }
+  const telemetry = new UsageTracker({ store, config })
+  const review = new ReviewManager({ ctx: fakeCtx, config, store, telemetry })
+  telemetry.isReviewChild = (sid) => review.reviewChildIds.has(sid)
+  const session = { id: 'sess-root' }
+  review.onSessionEvent(session, { type: 'turn/start', data: { turn: 1 } })
+  for (let i = 0; i < 4; i++) review.onSessionEvent(session, { type: 'tool/call', data: { name: 'x', arguments: '{}' } })
+  review.onSessionEvent(session, { type: 'assistant/message', data: { message: { content: [{ type: 'text', text: 'done' }] } } })
+  review.onSessionEvent(session, { type: 'turn/end', data: { turn: 1 } })
+  await new Promise(r => setTimeout(r, 80))
+  assert.ok(calls.length >= 2)
+  assert.equal(calls[0].agentPreset, 'standard')
+  assert.equal(calls[0].provider, 'spawn')
+  assert.equal(calls[1].agentPreset, undefined)
+  assert.equal(calls[1].provider, 'spawn')
+  const lines = fs.readFileSync(path.join(config.stateDir, 'reviews.jsonl'), 'utf8').trim().split('\n').map(l => JSON.parse(l))
+  const last = lines[lines.length - 1]
+  assert.equal(last.outcome, 'ran')
 })

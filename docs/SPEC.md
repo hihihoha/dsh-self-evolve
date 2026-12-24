@@ -562,3 +562,10 @@ Hard rules:
 - 改动：`package.json` version `0.1.0` → **`0.1.1`**，`engines.dsh` → **`^0.3.0-rc.4 || ^0.4.0-alpha.1`**；新增 `CHANGELOG.md` 并加入 `files`；README/PUBLISHING 更新支持版本说明；无运行时 JS 代码改动。
 - **DSH 0.4.0-alpha.1 真机验证**（desktop profile 先移除 npm 0.1.0、再以本地 link 安装工作区 0.1.1）：`install_bundle` → `application: applied`；真实调用 `self_evolve_skill`（`pin`+`unpin` batch）→ `{ok:true,...}`，ledger 新增 `action:"batch"`；`skill` 加载 `evolve-dsh-plugin-real-host-e2e-verification` 后 registry `useCount` 2→3、`lastUsedAt` 更新 → `session/event` 遥测在 0.4.0-alpha.1 下仍有效；运行数据全部保留；`node --test` 19/19。
 - 待办：`npm publish --access public` 发布 0.1.1（需账号 OTP）；发布后本机 desktop profile 从 link 切回 `@hihihoha/dsh-self-evolve@0.1.1`。完整复盘子 Agent 链路在 0.4.0-alpha.1 下尚未单独重跑（0.3.0-rc.4 下已真实验证）。
+
+### 19.6 PTC preset 复核修复（v0.1.2，2026-12-24）
+
+- 现象（其他会话 reviews.jsonl 摘要）：PTC preset 会话的复核子 Agent 仅直接暴露 `run_code`；`tools/pre-execute` 白名单拒绝 `run_code`（只允许 `skill`/`self_evolve_skill`），导致复核子 Agent 完全无法读取或写入技能。本会话（standard preset）复核正常。
+- 方案比较：① 放行 `run_code`——PTC 文档说明嵌套 `tools.*` 调用仍经 policy/guard，但程序本身是任意 TypeScript 代码，白名单无法约束代码级副作用（文件/进程等），对 review child 是权限放大；② **让复核子 Agent 固定挂载 `standard` preset**（`startActivation({provider:'spawn', agentPreset:'standard', ...})`）：子 Agent 重新获得直连 `skill`/`self_evolve_skill`，白名单对每个工具调用照旧生效，不放行 `run_code`。**采用 ②**。
+- 实现：`review.childPreset`（默认 `'standard'`）；`spawn` 先带 `agentPreset` 启动，失败回退不带 preset（继承父 preset，兼容没有 standard 的 profile），再失败才回退 `fork`；`fork` 从不带 `agentPreset`。`''` 可禁用覆盖。单测 20/20 通过（含 `agentPreset:'standard'` 首次请求 + 被拒后无 preset 重试成功）。
+- 待办：发布 0.1.2 后本机切换；在 0.4.0-alpha.1 上用临时 profile override（minTurnsBetweenReviews:1）触发一次真实复核，验证带 `agentPreset:'standard'` 的 `startActivation` 成功并记录 `ran`。
