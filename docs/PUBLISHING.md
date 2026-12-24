@@ -1,5 +1,7 @@
 # 分发与在其他主机安装（dsh-self-evolve）
 
+> **2026-12-24 · v0.1.1**: `engines.dsh` widened to `^0.3.0-rc.4 || ^0.4.0-alpha.1`; verified on DSH 0.4.0-alpha.1 (install, tool call, telemetry). Install the new release with `dsh plugin --profile <p> add @hihihoha/dsh-self-evolve@0.1.1`. The DSH >= 0.3.0-rc.4 notes below apply to v0.1.0; 0.4.0-alpha.1 or newer 0.4.x is now also supported.
+
 当前本机 desktop profile 用的是开发态链接安装：
 
 ```

@@ -554,3 +554,11 @@ Hard rules:
 - 新 tarball：`dist/hihihoha-dsh-self-evolve-0.1.0.tgz`（46,377 B，20 files，sha256 `3BA94E163B2B45805601EF81614D0B1E67AFFC206F35366EFB6E6170795D3D38`）；在全新临时 DSH_HOME + profile `renametest` 用 DSH 0.3.0-rc.4 CLI 安装成功：deps `@hihihoha/dsh-self-evolve=file:...tgz`，bundles `@deepseek-ai/dsh-base, @hihihoha/dsh-self-evolve`。
 - **真机 `edit` 测试通过**：`skill` 加载 `evolve-dsh-plugin-real-host-e2e-verification` 后调用 `self_evolve_skill edit`（整文件重写）→ `{ok:true, results:[{action:'edit', rev:2, bytes:4207, warnings:[]}]}`、`backupPath` 生成；磁盘 SKILL.md 尾部标记 `rev: 2`、正文含新增 Pitfall；registry `rev=2 patchCount=0`；ledger 记录 `action:"edit"`、sha256 `19e9c336…` 与 backupPath；`node --test` 19/19。
 - **本地 Git**：`git init -b main` + commit（24 tracked files，`dist/`/`node_modules/` 被 `.gitignore` 忽略）；未添加 remote、未 push。GitHub 建库与 npm 发布步骤见 `docs/PUBLISHING.md` 末节。
+
+### 19.5 DSH 0.4.0-alpha.1 兼容（2026-12-24）
+
+- 本机 DSH 升级到 **0.4.0-alpha.1** 后，插件页报 `@hihihoha/dsh-self-evolve@0.1.0 与 DSH 0.4.0-alpha.1 不兼容（要求 engines.dsh ^0.3.0-rc.4）`。
+- 按 `dsh-upgrade-plugin` 流程查 `dsh-doc` 的 `upgrading.md` / `dsh-version.md` 与安装包升级指南索引：从 0.3.0-rc.4 起、到 0.4.0-alpha.1 为止，唯一触及本插件所用表面的条目是 `v0.3.0-rc.4/subagent-results`（移除 `outputSchema`；读 `result.output` 前先看 `result.stopReason`）——本插件原本就按 `stopReason` + `output` 读取且未用 `outputSchema`，无需改代码。`v0.4.0-alpha.1` 节是离开 0.4.0-alpha.1 之后的破坏项，不适用于当前目标版本。另核对 0.4.0 的 `dsh-subagent` README：`startActivation({provider,label,name?,prompt,parent,signal,delivery})` 返回 `{childId,name,messageId?,result,dispose}`、`rootOf(agent)` 语义未变。
+- 改动：`package.json` version `0.1.0` → **`0.1.1`**，`engines.dsh` → **`^0.3.0-rc.4 || ^0.4.0-alpha.1`**；新增 `CHANGELOG.md` 并加入 `files`；README/PUBLISHING 更新支持版本说明；无运行时 JS 代码改动。
+- **DSH 0.4.0-alpha.1 真机验证**（desktop profile 先移除 npm 0.1.0、再以本地 link 安装工作区 0.1.1）：`install_bundle` → `application: applied`；真实调用 `self_evolve_skill`（`pin`+`unpin` batch）→ `{ok:true,...}`，ledger 新增 `action:"batch"`；`skill` 加载 `evolve-dsh-plugin-real-host-e2e-verification` 后 registry `useCount` 2→3、`lastUsedAt` 更新 → `session/event` 遥测在 0.4.0-alpha.1 下仍有效；运行数据全部保留；`node --test` 19/19。
+- 待办：`npm publish --access public` 发布 0.1.1（需账号 OTP）；发布后本机 desktop profile 从 link 切回 `@hihihoha/dsh-self-evolve@0.1.1`。完整复盘子 Agent 链路在 0.4.0-alpha.1 下尚未单独重跑（0.3.0-rc.4 下已真实验证）。

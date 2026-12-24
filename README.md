@@ -23,7 +23,7 @@ It has **no dependency on other plugins** (not on `@a9i5k4/dsh-auto-memory`, Hin
 
 ## Install
 
-Requirements: DSH **>= 0.3.0-rc.4** (`engines.dsh: ^0.3.0-rc.4`; 0.4.x is not accepted yet).
+Requirements: DSH **0.3.0-rc.4 or newer 0.3.x, or 0.4.0-alpha.1 or newer 0.4.x** (`engines.dsh: ^0.3.0-rc.4 || ^0.4.0-alpha.1`). Verified on DSH 0.3.0-rc.4 and 0.4.0-alpha.1.
 
 - **Local development link**: from `E:\myspaces\dsh-self-evolve`, use **Plugins → Add plugin** or `plugin_manager install_bundle` with this directory as the target. That records `link:E:/myspaces/dsh-self-evolve` and is valid on this machine only.
 - **Other hosts**: install the packed tarball `dist/hihihoha-dsh-self-evolve-0.1.0.tgz` (**Plugins → Add plugin** with the `.tgz`, or `dsh plugin --profile <profile> add <path>/hihihoha-dsh-self-evolve-0.1.0.tgz`), or a Git repo spec. See [docs/PUBLISHING.md](docs/PUBLISHING.md) for git/npm publishing steps, the npm name collision note (`dsh-self-evolve` on npm is another author's package), display metadata for **Plugins → Installed**, and a checklist.
